@@ -110,7 +110,7 @@ function main(): void {
       quick: {
         type: 'boolean',
         default: false,
-        description: 'Clone only the repository marked `quick` per language and cap the sample volume',
+        description: 'Skip the OSS repositories not marked `quick` and cap the sample volume',
       },
     },
     positionals: {
