@@ -3,12 +3,11 @@
  * sampling rules from the design issue, and writes documents + manifest entries under
  * `corpus/<lang>/human/`. Corpus samples and their provenance manifests are committed in
  * this dedicated repository; clone caches remain ignored and reproducible.
- *
- * Usage: bun scripts/corpus/fetchOss.ts [--quick] [<language> ...]
- *   --quick  clone only the repo marked `quick` per language and cap the sample volume.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+
+import { parseOrExit } from '@willbooster/args';
 
 import nlSources from './nl-sources.json';
 import sources from './oss-sources.json';
@@ -103,10 +102,27 @@ interface SourceEntry {
 main();
 
 function main(): void {
-  const args = process.argv.slice(2);
-  const quick = args.includes('--quick');
-  const requested = args.filter((a) => !a.startsWith('--'));
-  const languages = requested.length > 0 ? requested : Object.keys(sources.languages);
+  const allLanguages = Object.keys(sources.languages);
+  const { languages: requested, quick } = parseOrExit({
+    name: 'bun run fetch:oss',
+    description: 'Fetch the human-written code corpus from the pinned OSS repositories',
+    options: {
+      quick: {
+        type: 'boolean',
+        default: false,
+        description: 'Skip the OSS repositories not marked `quick` and cap the sample volume',
+      },
+    },
+    positionals: {
+      languages: {
+        type: 'string',
+        variadic: true,
+        choices: allLanguages,
+        description: 'Languages to fetch (default: all)',
+      },
+    },
+  });
+  const languages = requested.length > 0 ? requested : allLanguages;
   mkdirSync(CACHE_DIR, { recursive: true });
   for (const language of languages) {
     if (language === 'text') continue; // Harvested after all clones below.
