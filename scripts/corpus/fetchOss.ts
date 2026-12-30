@@ -104,7 +104,7 @@ main();
 function main(): void {
   const allLanguages = Object.keys(sources.languages);
   const { languages: requested, quick } = parseOrExit({
-    name: 'fetchOss',
+    name: 'bun run fetch:oss',
     description: 'Fetch the human-written code corpus from the pinned OSS repositories',
     options: {
       quick: {
